@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PulseNote — Prescription History</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',system-ui,sans-serif;background:#0A0F1E;color:#E2E8F0;min-height:100vh}
+nav{background:rgba(10,15,30,0.95);border-bottom:1px solid rgba(255,255,255,0.06);padding:0 24px;position:sticky;top:0;z-index:50}
+.nav-inner{display:flex;align-items:center;justify-content:space-between;height:56px;max-width:1200px;margin:0 auto}
+.logo{display:flex;align-items:center;gap:8px;font-weight:700;font-size:1.1rem}
+.logo-icon{width:30px;height:30px;background:linear-gradient(135deg,#3B82F6,#10B981);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.9rem}
+.nav-links{display:flex;gap:12px;align-items:center}
+.nav-link{padding:6px 14px;border-radius:8px;font-size:.85rem;color:#64748B;transition:all .2s;border:1px solid transparent}
+.nav-link:hover{color:#E2E8F0;border-color:rgba(255,255,255,0.08)}
+.nav-link.active{background:rgba(59,130,246,0.15);color:#93C5FD;border-color:rgba(59,130,246,0.25)}
+
+.page{max-width:1200px;margin:0 auto;padding:32px 24px}
+.page-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px}
+h1{font-size:1.6rem;font-weight:700}
+.page-sub{color:#64748B;font-size:.9rem;margin-top:4px}
+
+.filters{display:flex;gap:12px;margin-bottom:24px;flex-wrap:wrap}
+.filter-input{padding:10px 14px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);border-radius:9px;color:#E2E8F0;font-size:.875rem;outline:none;min-width:200px;transition:border-color .2s}
+.filter-input:focus{border-color:rgba(59,130,246,0.4)}
+.filter-input::placeholder{color:#374151}
+.filter-select{padding:10px 14px;background:#0D1422;border:1px solid rgba(255,255,255,0.08);border-radius:9px;color:#94A3B8;font-size:.875rem;outline:none;cursor:pointer}
+.btn-search{padding:10px 20px;background:linear-gradient(135deg,#3B82F6,#1D4ED8);border:none;border-radius:9px;color:#fff;font-size:.875rem;font-weight:600;cursor:pointer;transition:all .2s}
+.btn-search:hover{box-shadow:0 4px 16px rgba(59,130,246,0.35)}
+
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:28px}
+.stat-card{background:rgba(30,41,59,0.5);border:1px solid rgba(255,255,255,0.06);border-radius:12px;padding:18px}
+.stat-val{font-size:1.8rem;font-weight:700;color:#fff}
+.stat-label{font-size:.78rem;color:#64748B;margin-top:4px}
+.stat-icon{font-size:1.3rem;margin-bottom:8px}
+
+.rx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px}
+.rx-card{background:rgba(30,41,59,0.5);border:1px solid rgba(255,255,255,0.07);border-radius:14px;padding:20px;transition:all .3s;cursor:pointer}
+.rx-card:hover{border-color:rgba(59,130,246,0.3);transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,0.2)}
+.rx-card-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px}
+.rx-patient-name{font-size:.95rem;font-weight:700}
+.rx-patient-meta{font-size:.75rem;color:#64748B;margin-top:3px}
+.rx-ref{font-size:.7rem;color:#334155;font-family:monospace}
+.rx-date-badge{font-size:.75rem;background:rgba(59,130,246,0.1);color:#93C5FD;padding:4px 10px;border-radius:6px;white-space:nowrap}
+.rx-meds{margin-bottom:12px}
+.rx-med-item{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid rgba(255,255,255,0.04)}
+.rx-med-item:last-child{border-bottom:none}
+.rx-med-name{font-size:.85rem;color:#E2E8F0}
+.rx-med-dose{font-size:.75rem;color:#64748B}
+.rx-freq-pill{font-size:.7rem;background:rgba(16,185,129,0.1);color:#10B981;padding:2px 8px;border-radius:4px}
+.rx-card-footer{display:flex;justify-content:space-between;align-items:center;padding-top:12px;border-top:1px solid rgba(255,255,255,0.05)}
+.rx-doctor{font-size:.78rem;color:#64748B}
+.rx-lang{font-size:.72rem;background:rgba(139,92,246,0.1);color:#A78BFA;padding:3px 8px;border-radius:4px}
+.rx-actions-row{display:flex;gap:8px;margin-top:10px}
+.btn-mini{padding:5px 12px;border-radius:6px;font-size:.75rem;font-weight:600;cursor:pointer;border:none;transition:all .2s}
+.btn-mini-wa{background:rgba(37,211,102,0.12);color:#25D366;border:1px solid rgba(37,211,102,0.2)}
+.btn-mini-print{background:rgba(59,130,246,0.12);color:#93C5FD;border:1px solid rgba(59,130,246,0.2)}
+.btn-mini-view{background:rgba(255,255,255,0.06);color:#94A3B8;border:1px solid rgba(255,255,255,0.1)}
+
+.empty-state{text-align:center;padding:80px 24px;color:#334155}
+.empty-icon{font-size:3rem;margin-bottom:16px;opacity:.5}
+.empty-title{font-size:1rem;font-weight:600;margin-bottom:8px;color:#475569}
+
+.loading{text-align:center;padding:40px;color:#475569;font-size:.9rem}
+
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:200;align-items:center;justify-content:center;padding:24px}
+.modal-overlay.open{display:flex}
+.modal-box{background:#1E293B;border:1px solid rgba(255,255,255,0.1);border-radius:16px;padding:28px;width:600px;max-width:100%;max-height:80vh;overflow-y:auto}
+.modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.modal-title{font-size:1.1rem;font-weight:700}
+.modal-close{background:none;border:none;color:#64748B;font-size:1.4rem;cursor:pointer;padding:4px 8px;border-radius:6px}
+.modal-close:hover{background:rgba(255,255,255,0.06);color:#E2E8F0}
+.detail-section{margin-bottom:18px}
+.detail-label{font-size:.72rem;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px}
+.detail-table{width:100%;border-collapse:collapse}
+.detail-table th{background:rgba(255,255,255,0.04);padding:8px 10px;font-size:.72rem;color:#64748B;text-align:left}
+.detail-table td{padding:8px 10px;font-size:.85rem;border-bottom:1px solid rgba(255,255,255,0.04)}
+.detail-table tr:last-child td{border-bottom:none}
+.explain-block{background:rgba(16,185,129,0.06);border:1px solid rgba(16,185,129,0.15);border-radius:8px;padding:14px;font-size:.85rem;color:#94A3B8;line-height:1.7;white-space:pre-wrap}
+.modal-actions{display:flex;gap:10px;margin-top:16px}
+.btn-modal{flex:1;padding:10px;border-radius:8px;font-size:.875rem;font-weight:600;cursor:pointer;border:none;text-align:center}
+.btn-modal-wa{background:#25D366;color:#fff}
+.btn-modal-print{background:rgba(59,130,246,0.2);color:#93C5FD;border:1px solid rgba(59,130,246,0.3)}
+
+@media(max-width:768px){
+  .stats-row{grid-template-columns:repeat(2,1fr)}
+  .filters{flex-direction:column}
+  .filter-input,.filter-select,.btn-search{width:100%}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <div class="logo"><div class="logo-icon">💊</div> PulseNote</div>
+    <div class="nav-links">
+      <a href="index.html" class="nav-link">Home</a>
+      <a href="app.html" class="nav-link">New Rx</a>
+      <a href="history.html" class="nav-link active">History</a>
+    </div>
+  </div>
+</nav>
+
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1>Prescription History</h1>
+      <div class="page-sub">Search and manage all patient prescriptions</div>
+    </div>
+    <a href="app.html" style="padding:10px 20px;background:linear-gradient(135deg,#3B82F6,#1D4ED8);border-radius:9px;color:#fff;font-size:.875rem;font-weight:600">+ New Prescription</a>
+  </div>
+
+  <div class="stats-row" id="statsRow">
+    <div class="stat-card"><div class="stat-icon">📋</div><div class="stat-val" id="statTotal">-</div><div class="stat-label">Total Prescriptions</div></div>
+    <div class="stat-card"><div class="stat-icon">👥</div><div class="stat-val" id="statPatients">-</div><div class="stat-label">Unique Patients</div></div>
+    <div class="stat-card"><div class="stat-icon">📅</div><div class="stat-val" id="statToday">-</div><div class="stat-label">Today</div></div>
+    <div class="stat-card"><div class="stat-icon">🗣️</div><div class="stat-val" id="statLang">-</div><div class="stat-label">Top Language</div></div>
+  </div>
+
+  <div class="filters">
+    <input class="filter-input" id="searchName" placeholder="🔍 Search patient name or mobile..." oninput="filterRx()" />
+    <input class="filter-input" id="searchDate" type="date" onchange="filterRx()" style="max-width:180px" />
+    <select class="filter-select" id="filterLang" onchange="filterRx()">
+      <option value="">All languages</option>
+      <option>Hindi</option><option>Tamil</option><option>Telugu</option>
+      <option>Bengali</option><option>Marathi</option><option>Gujarati</option>
+      <option>Kannada</option><option>Malayalam</option><option>English</option>
+    </select>
+    <button class="btn-search" onclick="loadAll()">Refresh</button>
+  </div>
+
+  <div id="rxGrid" class="rx-grid">
+    <div class="loading">🔄 Connecting to database...</div>
+  </div>
+</div>
+
+<!-- DETAIL MODAL -->
+<div class="modal-overlay" id="detailModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle">Prescription Detail</div>
+      <button class="modal-close" onclick="closeModal()">×</button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+let allRx = []
+
+window.onload = ()=>{ loadAll() }
+
+async function loadAll(){
+  const sbUrl = localStorage.getItem('pn_sbUrl')
+  const sbKey = localStorage.getItem('pn_sbKey')
+  if(!sbUrl||!sbKey){
+    document.getElementById('rxGrid').innerHTML = `<div class="empty-state"><div class="empty-icon">⚠️</div><div class="empty-title">Database not configured</div><p style="font-size:.85rem;color:#334155">Please <a href="app.html" style="color:#3B82F6">open the app</a> and save your Supabase credentials first.</p></div>`
+    return
+  }
+  document.getElementById('rxGrid').innerHTML = '<div class="loading">🔄 Loading prescriptions...</div>'
+  try{
+    const res = await fetch(`${sbUrl}/rest/v1/prescriptions?order=created_at.desc&limit=100`,{
+      headers:{'apikey':sbKey,'Authorization':'Bearer '+sbKey}
+    })
+    allRx = await res.json()
+    renderStats()
+    renderGrid(allRx)
+  } catch(e){
+    document.getElementById('rxGrid').innerHTML = `<div class="empty-state"><div class="empty-icon">❌</div><div class="empty-title">Connection failed</div><p style="font-size:.85rem;color:#334155">${e.message}</p></div>`
+  }
+}
+
+function renderStats(){
+  document.getElementById('statTotal').textContent = allRx.length
+  const patients = new Set(allRx.map(r=>r.patient_mobile)).size
+  document.getElementById('statPatients').textContent = patients
+  const today = allRx.filter(r=>new Date(r.created_at).toDateString()===new Date().toDateString()).length
+  document.getElementById('statToday').textContent = today
+  const langCount = {}
+  allRx.forEach(r=>{ if(r.language) langCount[r.language]=(langCount[r.language]||0)+1 })
+  const topLang = Object.entries(langCount).sort((a,b)=>b[1]-a[1])[0]
+  document.getElementById('statLang').textContent = topLang ? topLang[0] : '—'
+}
+
+function filterRx(){
+  const q = document.getElementById('searchName').value.toLowerCase()
+  const date = document.getElementById('searchDate').value
+  const lang = document.getElementById('filterLang').value
+  const filtered = allRx.filter(r=>{
+    const matchQ = !q || (r.patient_mobile||'').includes(q) || (r.doctor_name||'').toLowerCase().includes(q)
+    const matchDate = !date || r.created_at.startsWith(date)
+    const matchLang = !lang || r.language===lang
+    return matchQ&&matchDate&&matchLang
+  })
+  renderGrid(filtered)
+}
+
+function renderGrid(data){
+  if(!data||data.length===0){
+    document.getElementById('rxGrid').innerHTML = '<div class="empty-state"><div class="empty-icon">📋</div><div class="empty-title">No prescriptions found</div></div>'
+    return
+  }
+  document.getElementById('rxGrid').innerHTML = data.map((rx,i)=>{
+    const meds = (rx.medicines||[]).slice(0,3).map(m=>`
+      <div class="rx-med-item">
+        <div><div class="rx-med-name">${m.name||m.drug||''}</div><div class="rx-med-dose">${m.dose||''}</div></div>
+        <span class="rx-freq-pill">${m.frequency||''}</span>
+      </div>`).join('')
+    const more = (rx.medicines||[]).length>3 ? `<div style="font-size:.75rem;color:#475569;padding:4px 0">+${rx.medicines.length-3} more medicines</div>` : ''
+    const date = new Date(rx.created_at).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})
+    return `
+    <div class="rx-card" onclick="openDetail(${i})">
+      <div class="rx-card-header">
+        <div>
+          <div class="rx-patient-name">👤 ${rx.patient_mobile||'Unknown'}</div>
+          <div class="rx-patient-meta">Dr. ${rx.doctor_name||''}</div>
+        </div>
+        <div><div class="rx-date-badge">${date}</div></div>
+      </div>
+      <div class="rx-meds">${meds}${more}</div>
+      <div class="rx-card-footer">
+        <span class="rx-doctor">${(rx.medicines||[]).length} medicine(s)</span>
+        ${rx.language?`<span class="rx-lang">${rx.language}</span>`:''}
+      </div>
+      <div class="rx-actions-row">
+        <button class="btn-mini btn-mini-wa" onclick="event.stopPropagation();waQuick('${rx.patient_mobile}',${i})">&#128241; WhatsApp</button>
+        <button class="btn-mini btn-mini-print" onclick="event.stopPropagation();printRx(${i})">&#128424;&#65039; Print</button>
+        <button class="btn-mini btn-mini-view" onclick="event.stopPropagation();openDetail(${i})">View</button>
+      </div>
+    </div>`
+  }).join('')
+}
+
+function openDetail(i){
+  const rx = allRx[i]
+  const meds = (rx.medicines||[]).map(m=>`<tr><td>${m.name||''}</td><td>${m.dose||''}</td><td>${m.frequency||''}</td><td>${m.duration||''}</td><td>${m.instructions||''}</td></tr>`).join('')
+  const date = new Date(rx.created_at).toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'})
+  document.getElementById('modalTitle').textContent = `Prescription — ${rx.patient_mobile}`
+  document.getElementById('modalBody').innerHTML = `
+    <div class="detail-section">
+      <div class="detail-label">Patient</div>
+      <div style="font-size:.9rem">📱 ${rx.patient_mobile} · Dr. ${rx.doctor_name||''} · ${date}</div>
+    </div>
+    <div class="detail-section">
+      <div class="detail-label">Medicines</div>
+      <table class="detail-table">
+        <thead><tr><th>Medicine</th><th>Dose</th><th>Frequency</th><th>Duration</th><th>Instructions</th></tr></thead>
+        <tbody>${meds}</tbody>
+      </table>
+    </div>
+    ${rx.advice?`<div class="detail-section"><div class="detail-label">Advice</div><div style="font-size:.875rem;color:#CBD5E1">${rx.advice}</div></div>`:''}
+    ${rx.follow_up?`<div class="detail-section"><div class="detail-label">Follow-up</div><div style="font-size:.875rem;color:#CBD5E1">${rx.follow_up}</div></div>`:''}
+    ${rx.explanations?`<div class="detail-section"><div class="detail-label">Patient Explanation (${rx.language||''})</div><div class="explain-block">${JSON.stringify(rx.explanations,null,2)}</div></div>`:''}
+    <div class="modal-actions">
+      <button class="btn-modal btn-modal-wa" onclick="waQuick('${rx.patient_mobile}',${i})">&#128241; Send WhatsApp</button>
+      <button class="btn-modal btn-modal-print" onclick="window.print()">&#128424;&#65039; Print</button>
+    </div>`
+  document.getElementById('detailModal').classList.add('open')
+}
+function closeModal(){ document.getElementById('detailModal').classList.remove('open') }
+
+function waQuick(mobile, i){
+  const rx = allRx[i]
+  const meds = (rx.medicines||[]).map((m,j)=>`${j+1}. ${m.name} ${m.dose} — ${m.frequency} for ${m.duration}`).join('\n')
+  const msg = encodeURIComponent(`🏥 *PulseNote Prescription*\n👨‍⚕️ Dr. ${rx.doctor_name}\n\n👤 Patient: ${mobile}\n\n💊 Medicines:\n${meds}${rx.advice?`\n\n📌 Advice: ${rx.advice}`:''}${rx.follow_up?`\n🔁 Follow-up: ${rx.follow_up}`:''}\n\n⚠️ For educational purposes only. Follow your doctor's instructions.`)
+  const num = mobile.replace(/[^0-9]/g,'')
+  window.open(`https://wa.me/${num}?text=${msg}`,'_blank')
+}
+
+function printRx(i){
+  window.print()
+}
+</script>
+</body>
+</html>
